@@ -4,6 +4,13 @@
 
 A cross platform plugin for modifying calendars on the user's device.
 
+## Breaking changes at v5
+
+* Requires Dart `^3.5.0` / Flutter `>=3.41.0`.
+* **Android**: now builds with Android Gradle Plugin 9.x (Gradle 9.1, JDK 17) and a minimum `minSdk` of 24.
+* **iOS**: minimum deployment target is now 13.0. The plugin has been migrated to Swift Package Manager; the `.podspec` is retained, so both SPM and CocoaPods are supported.
+* `Event.url` is now a `String?` instead of a `Uri?`. Replace `event.url?.data?.contentText` with `event.url`, and assign a plain `String` when setting it.
+
 ## Breaking changes at v4
 
 * **If you're upgrading from previous versions, your code will need to be modified (slightly), otherwise it will not run after update. See [Timezone support](https://github.com/builttoroam/device_calendar#timezone-support-with-tzdatetime) for more details.**

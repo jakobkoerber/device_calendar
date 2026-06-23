@@ -596,6 +596,7 @@ class CalendarDelegate(binding: ActivityPluginBinding?, context: Context) :
         values.put(Events.DESCRIPTION, event.eventDescription)
         values.put(Events.EVENT_LOCATION, event.eventLocation)
         values.put(Events.CUSTOM_APP_URI, event.eventURL)
+        values.put(Events.CUSTOM_APP_PACKAGE, _context?.packageName ?: "")
         values.put(Events.CALENDAR_ID, calendarId)
         values.put(Events.AVAILABILITY, getAvailability(event.availability))
         var status: Int? = getEventStatus(event.eventStatus)
@@ -966,7 +967,11 @@ class CalendarDelegate(binding: ActivityPluginBinding?, context: Context) :
     }
 
     private fun parseRecurrenceRuleString(recurrenceRuleString: String?): RecurrenceRule? {
-        if (recurrenceRuleString == null) {
+        // Treat null and blank strings as "no recurrence rule".
+        // RFC 5545 §3.3.10 requires FREQ to be present in any RECUR value, so a blank
+        // string is invalid. Some third-party sync adapters write an empty string instead
+        // of omitting the RRULE column, so both cases must be handled to avoid a crash.
+        if (recurrenceRuleString.isNullOrBlank()) {
             return null
         }
         val rfcRecurrenceRule = Rrule(recurrenceRuleString)

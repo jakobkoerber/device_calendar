@@ -4,6 +4,19 @@ import Flutter
 import Foundation
 import UIKit
 
+/// Owns the single shared `EKEventStore` for the plugin.
+///
+/// A shared store avoids the overhead of repeatedly instantiating `EKEventStore`,
+/// but a store created before access is granted will not observe newly granted
+/// permissions. `refresh()` recreates it so reads immediately after a grant work
+/// (see iOS 17+ permission handling in `requestPermissions`).
+final class EventStoreManager {
+    static let shared = EventStoreManager()
+    private(set) var eventStore = EKEventStore()
+    private init() {}
+    func refresh() { eventStore = EKEventStore() }
+}
+
 extension Date {
     var millisecondsSinceEpoch: Double { return self.timeIntervalSince1970 * 1000.0 }
 }
@@ -102,7 +115,7 @@ public class SwiftDeviceCalendarPlugin: NSObject, FlutterPlugin, EKEventViewDele
     let calendarNotFoundErrorMessageFormat = "The calendar with the ID %@ could not be found"
     let calendarReadOnlyErrorMessageFormat = "Calendar with ID %@ is read-only"
     let eventNotFoundErrorMessageFormat = "The event with the ID %@ could not be found"
-    let eventStore = EKEventStore()
+    var eventStore: EKEventStore { EventStoreManager.shared.eventStore }
     let requestPermissionsMethod = "requestPermissions"
     let hasPermissionsMethod = "hasPermissions"
     let retrieveCalendarsMethod = "retrieveCalendars"
@@ -1094,11 +1107,19 @@ public class SwiftDeviceCalendarPlugin: NSObject, FlutterPlugin, EKEventViewDele
         if #available(iOS 17, *) {
             eventStore.requestFullAccessToEvents {
                 (accessGranted: Bool, _: Error?) in
+                if accessGranted {
+                    // The store was created before access was granted and won't see
+                    // the new permission, so recreate it before reporting success.
+                    EventStoreManager.shared.refresh()
+                }
                 completion(accessGranted)
             }
         } else {
             eventStore.requestAccess(to: .event, completion: {
                 (accessGranted: Bool, _: Error?) in
+                if accessGranted {
+                    EventStoreManager.shared.refresh()
+                }
                 completion(accessGranted)
             })
         }

@@ -2,6 +2,17 @@
 
 <!-- To benefit from the current changelog reader in CI/CD, please follow the changelog format from [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). -->
 
+## [5.0.0](https://github.com/builttoroam/device_calendar/releases/tag/5.0.0)
+
+- **BREAKING**: Raised the minimum tooling to modern baselines. Requires Dart `^3.5.0` / Flutter `>=3.41.0`, Android Gradle Plugin 9.x (Gradle 9.1, JDK 17, `minSdk 24`), and iOS 13.0.
+- **BREAKING**: `Event.url` is now a `String?` instead of a `Uri?`. Update any code that read `event.url?.data?.contentText` to use `event.url` directly, and assign a plain `String` when setting it.
+- Migrated the iOS plugin from CocoaPods to Swift Package Manager (the `.podspec` is retained, so both CocoaPods and SPM are supported).
+- Modernised the Android build to the declarative Gradle Kotlin DSL with AGP 9 built-in Kotlin support; dropped Jetifier.
+- Updated dependencies: `timezone ^0.11.0`, `rrule ^0.2.18`, `collection ^1.19.0`, `flutter_lints ^6.0.0`, plus updated native dependencies (gson, appcompat, lib-recur, kotlinx-coroutines).
+- iOS: the shared `EKEventStore` is now recreated after permissions are granted, fixing event reads that failed immediately after the first permission grant on iOS 17+.
+- Android: blank `RRULE` strings from third-party sync adapters no longer crash event reads.
+- Android: set `CUSTOM_APP_PACKAGE` alongside `CUSTOM_APP_URI` so custom event URLs are persisted correctly.
+
 ## [4.3.1](https://github.com/builttoroam/device_calendar/releases/tag/4.3.1)
 
 - Fixed an [issue](https://github.com/builttoroam/device_calendar/issues/470) that prevented the plugin from being used with Kotlin 1.7.10

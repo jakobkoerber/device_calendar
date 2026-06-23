@@ -73,7 +73,7 @@ class _CalendarEventPageState extends State<CalendarEventPage> {
 
   void getCurentLocation() async {
     try {
-      _timezone = await FlutterTimezone.getLocalTimezone();
+      _timezone = (await FlutterTimezone.getLocalTimezone()).identifier;
     } catch (e) {
       debugPrint('Could not get the local timezone');
     }
@@ -224,13 +224,12 @@ class _CalendarEventPageState extends State<CalendarEventPage> {
                       Padding(
                         padding: const EdgeInsets.all(10.0),
                         child: TextFormField(
-                          initialValue: _event?.url?.data?.contentText ?? '',
+                          initialValue: _event?.url ?? '',
                           decoration: const InputDecoration(
                               labelText: 'URL', hintText: 'https://google.com'),
                           onSaved: (String? value) {
                             if (value != null) {
-                              var uri = Uri.dataFromString(value);
-                              _event?.url = uri;
+                              _event?.url = value;
                             }
                           },
                         ),
